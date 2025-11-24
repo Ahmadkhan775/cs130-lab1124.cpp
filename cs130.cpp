@@ -46,6 +46,65 @@ void BSTinsert(Node *&root, int data){
         }
     }
 }
+Node* BSTdelete(Node *root, int target){
+    Node *current = root; Node *parent = nullptr;
+    if(root == nullptr) return root;
+
+    while(current != nullptr && current->data != target){
+        parent = current;
+        if (target < current-> data) {
+            current = current->left;
+        } else {
+            current = current->right;
+        }
+    }
+
+    if (current == nullptr) return root;
+    //case1
+    if(current->left == nullptr && current->right == nullptr){
+        if(parent == nullptr) {
+            delete current;
+            return nullptr;
+        }
+        if (parent->left == current){
+            parent->left = nullptr;
+        } else {
+            parent->right = nullptr;
+        }
+        delete current;
+        return root;
+    }
+    //case2 and 3
+    if(current->left == nullptr || current->right == nullptr)
+    {
+        Node *child = (current->left != nullptr)? current->left : current->right;
+        if (parent == nullptr){
+            delete current;
+            return child;
+        } 
+        if (parent->left == current){
+            parent->left = child;
+        } else {
+            parent->right = child;
+        }
+        delete current;
+        return root;
+    }
+    //case 4
+    Node *successor = current->right;
+    Node *successorParent = current;
+    while(successor->left != nullptr){
+        successorParent = successor;
+        successor = successor->left;
+    }
+    if(successorParent->left == successor){
+        successorParent->left = successor->left;
+    } else {
+        successorParent->right = successor->right;
+    }
+    delete successor;
+    return root;
+}
 
 int main()
 {
@@ -56,21 +115,10 @@ int main()
     int depth = treeHeight(root);
     for (int i =0 ; i<=depth; i++){
         printlevel(root,i); cout << endl;}
+    
     int target = 1;
-    Node *current = root; Node *parent = nullptr;
-    while(current != nullptr && current->data != target ) {
-        parent = current;
-        if (target < current->data)
-            current = current->left;
-        else
-            current = current->right;
-
-    }
-    cout << "found target " << current->data << parent->data << endl;
-    // parent left = null ; delete current
-    parent->left = nullptr;
-    delete current;
+    BSTinsert(root, target);
+    
     for (int i =0 ; i<=depth; i++){
         printlevel(root,i); cout << endl;}
-
-}
+    }
